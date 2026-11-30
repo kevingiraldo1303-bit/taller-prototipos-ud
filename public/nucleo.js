@@ -1,0 +1,161 @@
+// Lógica compartida entre el navegador y el servidor: datos de los retos, estado, ficha y prompts.
+// Es un módulo ES sin dependencias para que funcione igual en GitHub Pages y en Node.
+
+export const NIVELES = { evento: 'Evento', patron: 'Patrón', estructura: 'Estructura', modelo: 'Modelo mental' };
+
+// Los cinco retos del taller (mismos textos de la «Pared de retos» y de las fichas de la presentación).
+export const RETOS = [
+  { id: 1, titulo: 'Llegar a clase sin miedo', pared: 'Volver a casa de noche sin miedo',
+    quien: 'Valentina, 20 años, sale de clase a las 9 p. m. y vuelve a Bosa en TransMilenio. Cambia de ruta según el día y, si algo pasa, probablemente no denuncia.',
+    dato: '70,6 %', dtxt: 'sentía inseguridad en el transporte público en 2024; en 2023 era 67,5 %', nota: '',
+    fuente: 'Encuesta de Percepción y Victimización, Cámara de Comercio de Bogotá, vía El Espectador (jun. 2025)',
+    q: '¿Cómo podríamos lograr que quienes estudian de noche en el centro lleguen a casa sintiéndose seguros y sepan qué hacer si algo pasa?' },
+  { id: 2, titulo: 'Bogotá se ahoga en su basura', pared: 'Que la basura termine reciclada, no en la esquina',
+    quien: 'Don Hernán recicla en Santa Fe. Cada mañana encuentra bolsas rotas y escombros en la esquina que limpió ayer, y el material mezclado se paga menos.',
+    dato: '+18,96 %', dtxt: 'subió el arrojo clandestino diario: de 813 a 968 toneladas por día', nota: 'El dato cambia según cómo se cuente.',
+    fuente: 'UAESP, vía Portal Bogotá (7 ene. 2026)',
+    q: '¿Cómo podríamos lograr que lo que sale de nuestra casa o de la universidad termine reciclado y no en la esquina?' },
+  { id: 3, titulo: 'Hablar de lo que pesa', pared: 'Pedir ayuda sin sentir que no es para tanto',
+    quien: 'Camilo, 21 años, trabaja medio tiempo y estudia de noche. Duerme poco, debe plata del semestre y siente que no puede decírselo a nadie. Lo que hace es seguir.',
+    dato: '781 → 10.165', dtxt: 'notificaciones de ideación suicida, 18 a 28 años, Bogotá: 2015 → 2025', nota: 'Son notificaciones, no personas. Trabajamos el sistema, no casos personales; no pidan testimonios. Tengan a mano la Línea 106 y el contacto de Bienestar. Cualquier equipo puede cambiar de reto sin dar explicaciones.',
+    fuente: 'Conteo propio sobre datos abiertos (Secretaría de Salud)',
+    q: '¿Cómo podríamos lograr que un estudiante que la está pasando mal encuentre ayuda a tiempo, sin sentir que «no es para tanto» o que lo van a juzgar?' },
+  { id: 4, titulo: 'Respirar de camino a clase', pared: 'Respirar mejor yendo a clase',
+    quien: 'Sofía pedalea por la Avenida Primero de Mayo y llega tosiendo y con los ojos irritados. La app dice «moderada» y no sabe si es seguro ni a quién exigirle algo.',
+    dato: '33,2 µg/m³', dtxt: 'de PM2.5 en Carvajal–Sevillana en 2024; la norma colombiana es 25', nota: '',
+    fuente: 'Informe Anual de Calidad del Aire 2024, RMCAB (Secretaría de Ambiente)',
+    q: '¿Cómo podríamos lograr que quienes se mueven por Bogotá respiren mejor y entiendan qué pueden hacer, ellos y la ciudad?' },
+  { id: 5, titulo: 'Primer empleo, ¿dónde?', pared: 'Conseguir la primera experiencia laboral',
+    quien: 'Daniela, séptimo semestre, mandó 40 hojas de vida. Piden «dos años de experiencia» hasta para prácticas, y su trabajo en un call center no cuenta.',
+    dato: '17,4 % vs 9,7 %', dtxt: 'desempleo juvenil frente al total en Bogotá en 2024: casi el doble', nota: 'La nota no precisa el rango de edad.',
+    fuente: 'Bogotá en Cifras 2025, vía Portal Bogotá (7 oct. 2025)',
+    q: '¿Cómo podríamos lograr que un estudiante de últimos semestres consiga su primera experiencia laboral relevante antes de graduarse?' },
+];
+
+// Pasos con IA: rol que le asigna la presentación a cada actividad. `html` = devuelve una pantalla, no texto.
+export const PASOS_IA = {
+  pluma: { rol: 'investigadora' },
+  arbol: { rol: 'abogada del diablo' },
+  redefinir: { rol: 'crítica' },
+  crazy8: { rol: 'generadora de ideas' },
+  prototipo: { rol: 'constructora', html: true },
+  ajuste: { rol: 'constructora', html: true },
+  prueba: { rol: 'usuario simulado' },
+  pitch: { rol: 'entrenadora de pitch' },
+};
+
+export const estadoInicial = (equipo = '') => ({
+  v: 1, equipo, vista: 'inicio',
+  reto: { id: null, otro: '' },
+  pluma: { p: '', l: '', m: '', a: '', frase: '', ia: '' },
+  arbol: {
+    tronco: '', ramas: [{ t: '', n: 'evento' }, { t: '', n: 'patron' }], raices: [{ t: '', n: 'estructura' }, { t: '', n: 'modelo' }],
+    estrella: null, sufren: '', deciden: '', bloquean: '', bucleA: '', bucleB: '', ia: '',
+  },
+  redefinir: { brecha: '', pregunta: '', ia: '' },
+  pares: { no_ven: '', potente: '', incorporar: '' },
+  crazy8: { ideas: Array(8).fill(''), elegida: null, porque: '', ia: '' },
+  prototipo: { formato: '', descripcion: '', html: '', ajustado: false, ia: '' },
+  prueba: { aprend: ['', '', ''], cambio: '', ia: '' },
+  pitch: { gancho: '', problema: '', solucion: '', asi: '', llamado: '', ia: '' },
+});
+
+// Mezcla `src` sobre `base` conservando la forma de `base` (sirve para cargar y para importar JSON).
+export function mezclar(base, src) {
+  if (Array.isArray(base)) {
+    if (!Array.isArray(src)) return base;
+    const obj = base[0] && typeof base[0] === 'object';
+    const out = src.slice(0, 12).map((x) => (obj ? mezclar(base[0], x) : String(x ?? '')));
+    while (!obj && out.length < base.length) out.push('');
+    return out;
+  }
+  if (base && typeof base === 'object') {
+    const o = {};
+    for (const k of Object.keys(base)) o[k] = mezclar(base[k], src && typeof src === 'object' ? src[k] : undefined);
+    return o;
+  }
+  return src === undefined || src === null ? base : (typeof base === 'number' || typeof base === 'boolean' || base === null ? src : String(src));
+}
+
+export const slug = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const t = (x) => String(x ?? '').trim();
+
+// La ficha como lista de secciones; de aquí salen la vista, el texto y el contexto que ve la IA.
+export function secciones(s, { completo = false } = {}) {
+  const out = [];
+  const add = (id, titulo, items) => { items = items.filter((i) => t(i.t)); if (items.length) out.push({ id, titulo, items }); };
+
+  const reto = RETOS.find((r) => r.id === s.reto?.id);
+  if (reto) add('reto', 'El reto', [{ t: reto.titulo }, { l: 'La persona', t: reto.quien }, { l: 'Pregunta detonante de la ficha', t: reto.q }]);
+  else add('reto', 'El reto', [{ t: s.reto?.otro }]);
+
+  const p = s.pluma;
+  add('pluma', 'Nuestro enfoque (PLUMA)', [{ l: 'Frase', t: p.frase }, { l: 'Personas', t: p.p }, { l: 'Lugares', t: p.l }, { l: 'Momentos', t: p.m }, { l: 'Actividades', t: p.a }]);
+
+  const a = s.arbol;
+  const it = [{ l: 'Tronco', t: a.tronco }];
+  a.ramas.forEach((r) => it.push({ l: 'Rama · ' + NIVELES[r.n], t: r.t }));
+  a.raices.forEach((r, i) => it.push({ l: 'Raíz · ' + NIVELES[r.n], t: r.t, estrella: a.estrella === i && !!t(r.t) }));
+  it.push({ l: 'Sufren', t: a.sufren }, { l: 'Deciden', t: a.deciden }, { l: 'Bloquean', t: a.bloquean });
+  if (t(a.bucleA) || t(a.bucleB)) it.push({ l: 'Bucle', t: [t(a.bucleA), t(a.bucleB), t(a.bucleA)].filter(Boolean).join(' → ') });
+  add('arbol', 'El sistema', it);
+
+  add('redefinir', 'El problema redefinido', [{ l: 'La brecha', t: s.redefinir.brecha }, { l: 'Nuestra pregunta', t: s.redefinir.pregunta }]);
+  add('pares', 'Lo que dijeron los pares', [{ l: '¿Qué no estamos viendo?', t: s.pares.no_ven }, { l: 'Lo más potente es…', t: s.pares.potente }, { l: 'Comentario que incorporamos', t: s.pares.incorporar }]);
+
+  const c = s.crazy8; const ideas = c.ideas.map(t);
+  const items = [];
+  if (completo) ideas.forEach((x, i) => items.push({ l: 'Idea ' + (i + 1), t: x }));
+  if (c.elegida !== null && t(ideas[c.elegida])) items.push({ l: 'Idea elegida', t: ideas[c.elegida] });
+  items.push({ l: 'Por qué esta idea', t: c.porque });
+  add('crazy8', 'La idea elegida', items);
+
+  const pr = s.prototipo;
+  add('prototipo', 'El prototipo', [{ l: 'Formato', t: pr.formato }, { l: 'Qué es y cómo se usa', t: pr.descripcion }, { l: 'Pantalla', t: pr.html ? 'Hay una pantalla de baja fidelidad generada con IA.' : '' }]);
+
+  const u = s.prueba;
+  add('prueba', 'Lo que aprendimos de la prueba', [...u.aprend.map((x, i) => ({ l: 'Aprendizaje ' + (i + 1), t: x })), { l: 'El cambio que haríamos', t: u.cambio }]);
+
+  const g = s.pitch;
+  add('pitch', 'Nuestro pitch (5 casillas)', [{ l: '1 · Gancho', t: g.gancho }, { l: '2 · Problema', t: g.problema }, { l: '3 · Solución', t: g.solucion }, { l: '4 · Así funciona', t: g.asi }, { l: '5 · Llamado a la acción', t: g.llamado }]);
+  return out;
+}
+
+export function fichaTexto(s, opc) {
+  return secciones(s, opc).map((sec) => sec.titulo.toUpperCase() + '\n' + sec.items.map((i) => (i.l ? i.l + ': ' : '') + t(i.t) + (i.estrella ? ' [raíz con estrella]' : '')).join('\n')).join('\n\n');
+}
+
+// Qué necesita cada paso para poder pedirle algo a la IA.
+export function requiere(paso, s, extra = '') {
+  const hay = (x) => t(x);
+  const reto = RETOS.some((r) => r.id === s.reto?.id) || hay(s.reto?.otro);
+  const pregunta = hay(s.redefinir?.pregunta);
+  const idea = s.crazy8.elegida !== null && hay(s.crazy8.ideas[s.crazy8.elegida]);
+  const proto = hay(s.prototipo.descripcion) || s.prototipo.html;
+  switch (paso) {
+    case 'pluma': return reto ? null : 'Primero elijan un reto (o escriban el suyo) en el paso «El reto».';
+    case 'arbol': return hay(s.arbol.tronco) ? null : 'Escriban al menos el tronco del árbol.';
+    case 'redefinir': return pregunta || hay(s.redefinir.brecha) ? null : 'Escriban la brecha o una primera versión de su pregunta.';
+    case 'crazy8': return pregunta ? null : 'Primero escriban su pregunta «¿Cómo podríamos…?» en el paso «Redefinir».';
+    case 'prototipo': return pregunta || idea || hay(s.prototipo.descripcion) ? null : 'Escriban su pregunta, elijan una idea o cuenten qué quieren mostrar.';
+    case 'ajuste': return !s.prototipo.html ? 'Primero generen una pantalla.' : hay(extra) ? null : 'Escriban qué quieren cambiar.';
+    case 'prueba': return proto ? null : 'Describan primero su prototipo.';
+    case 'pitch': return pregunta || proto ? null : 'Escriban al menos su pregunta o describan su prototipo.';
+    default: return 'Paso desconocido.';
+  }
+}
+
+const RECORDATORIO = '\n\nRECORDATORIO FINAL: responde todo en español de Colombia, sin palabras en inglés ni en otro idioma (salvo HTML, CSS o JavaScript). No uses caracteres chinos, japoneses ni coreanos. Relee tu texto antes de entregarlo.';
+
+// Arma el prompt de un paso. `P` = objeto { sistema, pluma, arbol, ... } (md en el servidor, window.PROMPTS en el navegador).
+export function armar(paso, s, extra, P) {
+  if (!PASOS_IA[paso] || !P?.[paso]) throw new Error('Paso desconocido.');
+  const falta = requiere(paso, s, extra);
+  if (falta) throw new Error(falta);
+  const ficha = fichaTexto(s, { completo: true }) || '(el equipo aún no ha llenado nada)';
+  const ex = t(extra) ? 'INSTRUCCIÓN DEL EQUIPO\n' + t(extra) : '';
+  const user = P[paso].replace('{{FICHA}}', () => ficha).replace('{{EXTRA}}', () => ex).replace('{{HTML}}', () => s.prototipo.html || '') + RECORDATORIO;
+  const system = P.sistema;
+  return { system, user, texto: system + '\n\n---\n\n' + user };
+}

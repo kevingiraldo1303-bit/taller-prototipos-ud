@@ -1,0 +1,15 @@
+{
+  "name": "taller-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cuaderno de trabajo del taller «Del problema público al prototipo»",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch server/index.js",
+    "start": "node server/index.js",
+    "prompts": "node scripts/build-prompts.mjs",
+    "simulador": "node pruebas/minimax-simulado.mjs",
+    "test": "node scripts/build-prompts.mjs && node --test pruebas/*.test.mjs"
+  }
+}
