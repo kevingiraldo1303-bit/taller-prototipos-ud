@@ -63,7 +63,7 @@ test('/api/ia transmite texto, descarta caracteres CJK y valida la entrada', asy
   const m = sim.ultimo.messages;
   assert.match(m[0].content, /compañera de trabajo/);
   assert.match(m[1].content, /abogada del diablo/); assert.match(m[1].content, /Vuelven a casa con miedo/); assert.match(m[1].content, /RECORDATORIO FINAL/);
-  assert.equal(sim.ultimo.stream, true); assert.ok(sim.ultimo.max_completion_tokens >= 8000); assert.equal(sim.ultimo.reasoning_effort, 'low');
+  assert.equal(sim.ultimo.stream, true); assert.ok(sim.ultimo.max_completion_tokens >= 8000); assert.equal(sim.ultimo.reasoning_effort, 'medium');
   // validaciones
   assert.equal((await ia(base, 'inexistente', estado())).status, 400);
   assert.equal((await ia(base, 'arbol', estadoInicial(''))).status, 400);       // sin nombre de equipo
