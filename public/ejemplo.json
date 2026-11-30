@@ -1,0 +1,80 @@
+{
+  "v": 1,
+  "equipo": "Equipo ejemplo (ficticio)",
+  "vista": "ficha",
+  "reto": { "id": "otro", "otro": "Personas mayores que no logran sacar la cita médica en línea (caso ficticio, solo de ejemplo)" },
+  "pluma": {
+    "p": "Personas mayores de 65 años que viven solas en Kennedy",
+    "l": "La casa, con el celular, y la sede de la EPS del barrio",
+    "m": "El día 1 de cada mes, cuando abren la agenda de citas",
+    "a": "Intentar pedir la cita por la app y terminar haciendo fila desde las 5 a. m.",
+    "frase": "Nos enfocamos en personas mayores que viven solas en Kennedy cuando abre la agenda de citas el día 1 de cada mes y tienen que pedirla por la app o hacer fila desde la madrugada.",
+    "ia": ""
+  },
+  "arbol": {
+    "tronco": "Se quedan sin cita médica",
+    "ramas": [
+      { "t": "Abandonan la app a mitad del trámite", "n": "evento" },
+      { "t": "Cada mes hacen fila desde las 5 a. m.", "n": "patron" }
+    ],
+    "raices": [
+      { "t": "La app pide contraseña, código por SMS y correo, y las citas se agotan en una hora", "n": "estructura" },
+      { "t": "«Esto de la tecnología no es para mí»", "n": "modelo" }
+    ],
+    "estrella": 0,
+    "sufren": "Personas mayores que viven solas; sus vecinos y familiares que «ayudan» por teléfono",
+    "deciden": "La EPS; la Secretaría de Salud",
+    "bloquean": "Un proceso de ingreso pensado para quien ya usa apps de banco",
+    "bucleA": "Pocas personas mayores usan la app",
+    "bucleB": "La EPS cree que la app funciona y cierra ventanillas",
+    "ia": ""
+  },
+  "redefinir": {
+    "brecha": "Debería pasar: que una persona mayor pida su cita sola en menos de 5 minutos. Pasa: abandona la app en el código por SMS y termina en la fila.",
+    "pregunta": "¿Cómo podríamos lograr que las personas mayores que viven solas en Kennedy consigan su cita el día que abre la agenda sin depender de la fila ni de un familiar?",
+    "ia": ""
+  },
+  "pares": {
+    "no_ven": "Muchas no tienen datos en el celular ni saben dónde les llega el SMS.",
+    "potente": "El bucle: si no la usan, la EPS cierra ventanillas y empeora.",
+    "incorporar": "Probar con alguien que ayuda en el barrio, no solo con la persona mayor."
+  },
+  "crazy8": {
+    "ideas": [
+      "Llamada de la EPS a cada persona mayor el día 1",
+      "Vecino o vecina «madrina digital» por cuadra",
+      "Tarjeta de 3 pasos pegada en la nevera",
+      "Cupos reservados para mayores de 65 en la app",
+      "Turno por WhatsApp con voz",
+      "Kiosco con una persona en la tienda del barrio",
+      "Entrar con la cédula sin contraseña",
+      "Recordatorio en la radio comunitaria"
+    ],
+    "elegida": 1,
+    "porque": "Ataca el modelo mental: alguien de confianza acompaña la primera vez. Se prueba hoy con un guion.",
+    "ia": ""
+  },
+  "prototipo": {
+    "formato": "Guion",
+    "descripcion": "Un guion de 3 frases para la «madrina digital»: qué decir, qué hacer ella y qué hace la persona mayor con su propio celular. Más una tarjeta para la nevera con los 3 pasos.",
+    "html": "",
+    "ajustado": false,
+    "ia": ""
+  },
+  "prueba": {
+    "aprend": [
+      "La tarjeta funciona si tiene la foto de cada pantalla, no solo texto.",
+      "El paso del código por SMS es donde todos se pierden.",
+      "La madrina termina haciendo todo ella: hay que decir qué NO hace."
+    ],
+    "cambio": "Agregar a la tarjeta una foto de dónde llega el SMS y en el guion una frase: «hágalo usted, yo solo le digo».",
+    "ia": ""
+  },
+  "pitch": {
+    "gancho": "¿A quién de ustedes le han pedido ayuda para sacar una cita en el celular?",
+    "problema": "Las personas mayores que viven solas se quedan sin cita porque la app las pierde en el código por SMS y las citas se agotan en una hora.",
+    "solucion": "Madrinas digitales por cuadra con un guion de 3 frases y una tarjeta para la nevera.",
+    "asi": "Lo probamos con otro equipo actuando: con la tarjeta con fotos, la persona mayor llegó sola hasta el final.",
+    "llamado": "EPS: déjennos probarlo un mes en una cuadra de Kennedy y contar cuántas citas se piden sin fila."
+  }
+}

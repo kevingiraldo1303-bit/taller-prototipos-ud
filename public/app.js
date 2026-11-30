@@ -1,5 +1,6 @@
 // Cuaderno del taller · una sola página, JavaScript sin dependencias.
 import { RETOS, NIVELES, PASOS_IA, estadoInicial, mezclar, slug, esc, secciones, fichaTexto, armar } from './nucleo.js';
+import { sistemaHTML, sistemaBloque, hayDatosSistema } from './sistema.js';
 
 const API = (window.TALLER?.API_BASE || '').replace(/\/$/, '');
 const LS = 'taller.v1.';
@@ -161,7 +162,7 @@ function htmlInicio() {
   <form id="entrar" class="entrar"><label class="f"><span class="fl">Nombre de su equipo</span><input type="text" id="nombreEq" maxlength="40" required autocomplete="off" value="${esc(S?.equipo || '')}" placeholder="Ej.: Los de la 7"></label>
   <label class="f solo-codigo"><span class="fl">Código de acceso a la IA</span><small>Lo da quien facilita el taller.</small><input type="text" id="codigoIA" maxlength="60" autocomplete="off" value="${esc(leerLS(LS + 'codigo') || '')}"></label>
   <p class="msg" id="msgInicio" role="status"></p>
-  <div class="btns"><button class="btn" type="submit">${conEstado ? 'Entrar' : 'Empezar'}</button></div>
+  <div class="btns"><button class="btn" type="submit">${conEstado ? 'Entrar' : 'Empezar'}</button><button class="btn sec" type="button" data-act="ejemplo">Ver un equipo de ejemplo</button></div>
   ${conEstado ? '<p class="nota">Si escriben otro nombre se abre otro cuaderno; el anterior queda guardado en este navegador.</p>' : ''}</form>
   <div class="aviso-priv"><b>Antes de escribir.</b> No pongan nombres de personas, teléfonos, cédulas ni datos sensibles: usen casos ficticios. Lo que escriban se guarda solo en este navegador. Cuando le piden algo a la IA, el contenido de su ficha viaja al servidor del taller y al proveedor de IA para generar la respuesta; no se guarda.</div>
   <p class="nota">Todo es opcional. Si algo falla, cada paso tiene «Copiar prompt para mi IA» para usar ChatGPT, Claude o Gemini.</p></article>`;
@@ -174,7 +175,7 @@ function htmlPaso(p) {
   <p class="que">${p.que}</p><ol class="como">${p.pasos.map((x) => `<li>${x}</li>`).join('')}</ol>
   ${p.ejemplo ? `<details class="ej"><summary>Ver un ejemplo</summary><div>${p.ejemplo()}</div></details>` : ''}
   <section class="campos">${p.campos()}</section>
-  ${p.ia ? panelIA(p.ia) : ''}${p.extra ? p.extra() : ''}
+  ${p.ia ? panelIA(p.ia) : ''}${p.extra ? p.extra() : ''}${p.id === 'arbol' || p.id === 'redefinir' ? sistemaBloque(S) : ''}
   <nav class="sig">${ant ? `<button type="button" class="btn sec" data-ir="${ant.id}">Anterior: ${ant.t}</button>` : '<span></span>'}${sig ? `<button type="button" class="btn" data-ir="${sig.id}">Siguiente: ${sig.t}</button>` : '<button type="button" class="btn" data-ir="ficha">Ver la ficha final</button>'}</nav></article>`;
 }
 
@@ -183,7 +184,10 @@ function fichaHTML(s) {
   const estrella = '<svg class="star" viewBox="0 0 24 24" aria-label="raíz con estrella"><polygon points="12,2 15,9 22,9.5 16.5,14.5 18.5,22 12,18 5.5,22 7.5,14.5 2,9.5 9,9"/></svg>';
   const fecha = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
   if (!secs.length && !s.prototipo.html) return `<h1>Lo que construimos</h1><p class="fe">${esc(s.equipo)} · ${fecha}</p><p class="vacio">Todavía no hay nada que mostrar. Llenen cualquier paso y aparecerá aquí.</p>`;
-  return `<h1>Lo que construimos</h1><p class="fe">${esc(s.equipo)} · ${fecha}</p>` + secs.map((sec) => `<section class="fs"><h2>${esc(sec.titulo)}</h2><dl>${sec.items.map((it) =>
+  const sis = hayDatosSistema(s) ? `<section class="fs fs-sis"><h2>Así se ve su sistema</h2>${sistemaHTML(s)}</section>` : '';
+  let puesto = false;
+  const vis = () => { if (puesto) return ''; puesto = true; return sis; };
+  return `<h1>Lo que construimos</h1><p class="fe">${esc(s.equipo)} · ${fecha}</p>` + secs.map((sec) => (sec.id === 'arbol' || sec.id === 'redefinir' ? vis() : '') + `<section class="fs"><h2>${esc(sec.titulo)}</h2><dl>${sec.items.map((it) =>
     `<div class="fi${it.estrella ? ' est' : ''}">${it.l ? `<dt>${esc(it.l)}</dt>` : ''}<dd>${it.estrella ? estrella : ''}${nl(it.t)}</dd></div>`).join('')}</dl></section>`).join('') +
     (s.prototipo.html ? `<section class="fs"><h2>Pantalla de baja fidelidad</h2><iframe class="vista" sandbox="allow-scripts" title="Pantalla" srcdoc="${esc(s.prototipo.html)}"></iframe></section>` : '');
 }
@@ -304,17 +308,29 @@ function importar(texto) {
   S = mezclar(estadoInicial(o.equipo), o); S.vista = 'ficha'; guardarYa(); render(); aviso('Cuaderno importado.');
 }
 
+// Redibuja solo el visual del sistema (no toca los campos, así no se pierde el foco).
+function vivo(k) { if (!/^(arbol|redefinir)\./.test(k)) return; const c = $('[data-sistema]'); if (c) c.innerHTML = sistemaHTML(S); }
+
+// Equipo de ejemplo (ficticio), en un cuaderno aparte: no pisa el del equipo.
+async function verEjemplo(vista = 'ficha') {
+  let o; try { o = await fetch('ejemplo.json').then((r) => r.json()); } catch { return aviso('No se pudo cargar el ejemplo.'); }
+  guardarYa();
+  const g = cargar(slug(o.equipo));
+  S = mezclar(estadoInicial(o.equipo), g || o); S.vista = vista === 'arbol' || vista === 'redefinir' || vista === 'ficha' ? vista : 'ficha';
+  guardarYa(); render();
+}
+
 // ---------- eventos ----------
 document.addEventListener('input', (e) => {
   const k = e.target.dataset?.k; if (!k || !S || e.target.type === 'radio') return;
   set(k, e.target.value); guardar();
   if (k.startsWith('arbol.bucle')) $('#bucle').innerHTML = bucleTxt();
-  navegacion();
+  vivo(k); navegacion();
 });
 document.addEventListener('change', (e) => {
   const el = e.target, k = el.dataset?.k; if (!k || !S) return;
-  if (el.type === 'radio') { set(k, el.dataset.num ? Number(el.value) : el.value); guardar(); navegacion(); }
-  else if (el.tagName === 'SELECT') { set(k, el.value); guardar(); }
+  if (el.type === 'radio') { set(k, el.dataset.num ? Number(el.value) : el.value); guardar(); vivo(k); navegacion(); }
+  else if (el.tagName === 'SELECT') { set(k, el.value); guardar(); vivo(k); }
 });
 document.addEventListener('change', (e) => { if (e.target.id === 'archivo' && e.target.files[0]) e.target.files[0].text().then(importar); });
 document.addEventListener('submit', (e) => {
@@ -330,7 +346,7 @@ document.addEventListener('submit', (e) => {
 });
 document.addEventListener('click', (e) => {
   const nav = e.target.closest('[data-ir]'); if (nav) return ir(nav.dataset.ir);
-  const b = e.target.closest('[data-act]'); if (!b || !S) return;
+  const b = e.target.closest('[data-act]'); if (!b || (!S && b.dataset.act !== 'ejemplo')) return;
   const a = b.dataset.act, panel = b.closest('.ia');
   if (a === 'reto') { S.reto.id = b.dataset.id === 'otro' ? 'otro' : Number(b.dataset.id); guardar(); const y = scrollY; render(); scrollTo(0, y); }
   else if (a === 'frase') { const p = S.pluma; if (![p.p, p.l, p.m, p.a].some(tiene)) return aviso('Llenen primero P, L, M o A.'); S.pluma.frase = `Nos enfocamos en ${p.p || '[persona]'}, en ${p.l || '[lugar]'}, cuando ${p.m || '[momento]'}${tiene(p.a) ? ' y tienen que ' + p.a : ''}.`; guardar(); const y = scrollY; render(); scrollTo(0, y); }
@@ -341,6 +357,7 @@ document.addEventListener('click', (e) => {
     if (b.dataset.lista === 'raices') { const s = S.arbol.estrella; if (s === i) S.arbol.estrella = null; else if (s > i) S.arbol.estrella = s - 1; }
     guardar(); const y = scrollY; render(); scrollTo(0, y);
   }
+  else if (a === 'ejemplo') verEjemplo();
   else if (a === 'ia') pedir(panel);
   else if (a === 'gen') pedir(panel);
   else if (a === 'ajustar') ajustar(panel);
@@ -370,4 +387,6 @@ async function sondear() {
 }
 const ult = leerLS(LS + 'ultimo'), g = ult && cargar(ult);
 if (g && typeof g.equipo === 'string') S = mezclar(estadoInicial(g.equipo), g);
-render(); sondear();
+const ej = /^#ejemplo(?:=(\w+))?$/.exec(location.hash);
+if (ej) verEjemplo(ej[1]); else render();
+sondear();
