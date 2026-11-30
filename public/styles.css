@@ -294,3 +294,4 @@ body.con-codigo .solo-codigo { display: flex; }
   .sis-flecha svg { transform: none !important; }
   .sis-flecha span { font-size: .9rem; }
 }
+.p3-usu { margin-top: 10px; font-size: .8rem; line-height: 1.3; overflow-wrap: anywhere; }

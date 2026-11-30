@@ -53,16 +53,17 @@ function arbol(a) {
 }
 
 function pregunta(s) {
-  const a = s.arbol, r = a.estrella !== null ? a.raices[a.estrella] : null;
+  const a = s.arbol, r = a.estrella !== null ? a.raices[a.estrella] : null, usu = T(a.usuario);
   const raiz = r && T(r.t) ? T(r.t) : '', brecha = T(s.redefinir.brecha), preg = T(s.redefinir.pregunta);
-  if (!raiz && !brecha && !preg) return '<p class="faint sis-vacio">Cuando marquen una raíz con estrella y escriban su brecha y su pregunta, aparecerán aquí.</p>';
+  if (!raiz && !brecha && !preg && !usu) return '<p class="faint sis-vacio">Cuando marquen una raíz con estrella y escriban su brecha y su pregunta, aparecerán aquí.</p>';
   const flecha = '<svg class="flecha-v" viewBox="0 0 20 28" aria-hidden="true"><path d="M10 1v22M3 16l7 9 7-9" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const paso = (cls, rot, txt) => `<div class="${cls}">${rot ? `<small>${rot}</small>` : ''}<p title="${esc(txt)}">${esc(txt)}</p></div>`;
   const partes = [];
   if (raiz) partes.push(`<div class="p3-raiz">${estrella('star amarilla')}<div><small>La raíz con estrella</small><p title="${esc(raiz)}">${esc(raiz)}</p></div></div>`);
   if (brecha) partes.push(paso('p3-brecha', 'La brecha', brecha));
   if (preg) partes.push(paso('p3-preg', 'Nuestra pregunta', preg));
-  return `<div class="p3">${partes.join(flecha)}</div>`;
+  const u = usu ? `<p class="p3-usu" title="${esc(usu)}"><b>Usuario:</b> ${esc(usu)}</p>` : '';
+  return `<div class="p3">${partes.join(flecha)}${u}</div>`;
 }
 
 function flecha(txt) {

@@ -72,13 +72,16 @@ const PASOS = [
     que: 'Tronco, ramas, raíces, actores y un bucle. Lo que se ve son las ramas; lo que sostiene el problema está en las raíces.',
     pasos: ['Tronco: el problema ya acotado.', 'Ramas (lo que se ve) y raíces (lo que no se ve).', 'Marquen cada causa con su nivel del iceberg.', 'Alrededor: los actores (sufren, deciden, bloquean) y un bucle.'],
     ejemplo: ejemploArbol,
-    tiene: () => { const a = S.arbol; return tiene(a.tronco) || a.ramas.some((r) => tiene(r.t)) || a.raices.some((r) => tiene(r.t)) || tiene(a.sufren) || tiene(a.deciden) || tiene(a.bloquean) || tiene(a.bucleA) || tiene(a.bucleB); },
+    tiene: () => { const a = S.arbol; return tiene(a.tronco) || a.ramas.some((r) => tiene(r.t)) || a.raices.some((r) => tiene(r.t)) || tiene(a.sufren) || tiene(a.deciden) || tiene(a.bloquean) || tiene(a.bucleA) || tiene(a.bucleB) || tiene(a.usuario) || tiene(a.dondeProbar); },
     campos: () => { const a = S.arbol; return `${campo('arbol.tronco', 'Tronco · el problema acotado', { ph: 'Ej.: Vuelven a casa con miedo' })}
       <div class="grupo"><p class="fl">Ramas · lo que se ve</p>${a.ramas.map((r, i) => filaArbol('ramas', i, r, false)).join('')}${a.ramas.length < 5 ? '<button type="button" class="btn sec chico" data-act="agregar" data-lista="ramas">Agregar rama</button>' : ''}</div>
       <div class="grupo"><p class="fl">Raíces · lo que no se ve <small>Marquen con la estrella la raíz que quieren atacar.</small></p>${a.raices.map((r, i) => filaArbol('raices', i, r, true)).join('')}${a.raices.length < 5 ? '<button type="button" class="btn sec chico" data-act="agregar" data-lista="raices">Agregar raíz</button>' : ''}</div>
       <div class="grid3">${campo('arbol.sufren', 'Quiénes sufren', { ph: 'Quiénes viven el problema' })}${campo('arbol.deciden', 'Quiénes deciden', { ph: 'Quiénes pueden cambiarlo' })}${campo('arbol.bloquean', 'Quiénes bloquean', { ph: 'Quiénes lo mantienen' })}</div>
       <div class="grupo"><p class="fl">Un bucle <small>Cuando pasa A, aumenta B… y B empeora A.</small></p><div class="grid2">${campo('arbol.bucleA', 'A', { ph: 'Pasa esto…' })}${campo('arbol.bucleB', 'B', { ph: '…y por eso aumenta esto' })}</div>
-      <p class="bucle" id="bucle">${bucleTxt()}</p></div>`; },
+      <p class="bucle" id="bucle">${bucleTxt()}</p></div>
+      <div class="grupo"><p class="fl">Nuestro usuario <small>Ya saben quiénes sufren, deciden y bloquean. Ahora escojan a quién le van a diseñar.</small></p>
+      ${campo('arbol.usuario', '¿Para quién vamos a diseñar?', { ph: 'Ej.: Estudiante de la Aduanilla que vuelve sola a Bosa después de las 9 p. m.', ayuda: 'Escojan UNA persona, casi siempre de «Sufren». Quien decide (p. ej. Bienestar) no es el usuario: es quien aprueba el piloto.' })}
+      ${campo('arbol.dondeProbar', '¿Dónde lo encontramos para probar?', { ph: 'Ej.: En la fila de la EPS o en el salón comunal' })}</div>`; },
     ia: { paso: 'arbol', ayuda: 'Les contradice a propósito: qué causa raíz están ignorando, qué actor falta. Ella propone, ustedes deciden.' } },
   { id: 'redefinir', t: 'Redefinir', h: 'Reescriban su reto desde la raíz',
     que: 'Partan de la raíz con estrella, no del síntoma. La primera versión casi nunca es la buena.',

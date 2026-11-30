@@ -151,6 +151,8 @@ test('armado de prompts: cada paso con IA se arma, usa su rol y no deja marcas s
   assert.match(armar('ajuste', est, 'x', P).user, /<p>X<\/p>/);
   assert.throws(() => armar('pluma', estadoInicial('x'), '', P), /elijan un reto/);
   assert.match(fichaTexto(est), /EL RETO/);
+  const conUsuario = estado({ arbol: { usuario: 'Persona mayor de 70 años en Kennedy', dondeProbar: 'Salón comunal' }, redefinir: { pregunta: '¿Cómo podríamos…?' } });
+  for (const paso of ['redefinir', 'crazy8', 'prototipo', 'prueba', 'pitch']) assert.match(armar(paso, conUsuario, 'x', P).user, /Usuario: Persona mayor de 70 años en Kennedy/, paso);
 });
 
 test('public/prompts.js está al día con prompts/*.md', () => {

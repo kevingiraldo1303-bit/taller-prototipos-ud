@@ -50,7 +50,7 @@ export const estadoInicial = (equipo = '') => ({
   pluma: { p: '', l: '', m: '', a: '', frase: '', ia: '' },
   arbol: {
     tronco: '', ramas: [{ t: '', n: 'evento' }, { t: '', n: 'patron' }], raices: [{ t: '', n: 'estructura' }, { t: '', n: 'modelo' }],
-    estrella: null, sufren: '', deciden: '', bloquean: '', bucleA: '', bucleB: '', ia: '',
+    estrella: null, sufren: '', deciden: '', bloquean: '', bucleA: '', bucleB: '', usuario: '', dondeProbar: '', ia: '',
   },
   redefinir: { brecha: '', pregunta: '', ia: '' },
   pares: { no_ven: '', potente: '', incorporar: '' },
@@ -100,6 +100,7 @@ export function secciones(s, { completo = false } = {}) {
   it.push({ l: 'Sufren', t: a.sufren }, { l: 'Deciden', t: a.deciden }, { l: 'Bloquean', t: a.bloquean });
   if (t(a.bucleA) || t(a.bucleB)) it.push({ l: 'Bucle', t: [t(a.bucleA), t(a.bucleB), t(a.bucleA)].filter(Boolean).join(' → ') });
   add('arbol', 'El sistema', it);
+  add('usuario', 'Nuestro usuario', [{ l: 'Usuario', t: a.usuario }, { l: 'Dónde lo encontramos para probar', t: a.dondeProbar }]);
 
   add('redefinir', 'El problema redefinido', [{ l: 'La brecha', t: s.redefinir.brecha }, { l: 'Nuestra pregunta', t: s.redefinir.pregunta }]);
   add('pares', 'Lo que dijeron los pares', [{ l: '¿Qué no estamos viendo?', t: s.pares.no_ven }, { l: 'Lo más potente es…', t: s.pares.potente }, { l: 'Comentario que incorporamos', t: s.pares.incorporar }]);
