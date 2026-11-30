@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { iniciar } from './minimax-simulado.mjs';
-import { armar, estadoInicial, mezclar, fichaTexto, PASOS_IA } from '../public/nucleo.js';
+import { armar, estadoInicial, mezclar, fichaTexto, promptsPrototipo, PASOS_IA } from '../public/nucleo.js';
 import { construir } from '../scripts/build-prompts.mjs';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -157,4 +157,23 @@ test('armado de prompts: cada paso con IA se arma, usa su rol y no deja marcas s
 
 test('public/prompts.js está al día con prompts/*.md', () => {
   assert.equal(fs.readFileSync(path.join(RAIZ, 'public', 'prompts.js'), 'utf8'), construir());
+});
+
+test('ficha de reto y prompt maestro de prototipo digital', () => {
+  assert.ok(estadoInicial('x').ficha && 'indicador' in estadoInicial('x').ficha && 'tarea' in estadoInicial('x').prototipo);
+  const est = estado({
+    arbol: { usuario: 'Persona mayor de 70 años', raices: [{ t: 'La app pide SMS', n: 'estructura' }], estrella: 0 },
+    crazy8: { ideas: ['Madrina digital'], elegida: 0 }, prototipo: { tarea: 'Sacar una cita' },
+    ficha: { nombre: 'Citas sin fila', indicador: 'Citas sin fila por mes' },
+    prueba: { aprend: ['a1', 'a2', 'a3'], cambio: 'Agregar foto' },
+  });
+  const p = promptsPrototipo(est);
+  assert.match(p.maestro, /Nuestro usuario: Persona mayor de 70 años/);
+  assert.match(p.maestro, /Pregunta reto: ¿Cómo podríamos lograr que lleguen seguros\?/);
+  assert.match(p.maestro, /Causa raíz que atacamos: La app pide SMS/);
+  assert.match(p.maestro, /Idea elegida: Madrina digital/);
+  assert.match(p.maestro, /prueba: Sacar una cita/);
+  assert.match(p.ajuste, /a1; a2; a3.*Cambia solo esto: Agregar foto/);
+  const ft = fichaTexto(est);
+  assert.match(ft, /FICHA DE RETO/); assert.match(ft, /Nombre del reto: Citas sin fila/); assert.match(ft, /★ La app pide SMS/); assert.match(ft, /Indicador: Citas sin fila por mes/);
 });

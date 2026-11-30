@@ -53,9 +53,10 @@ export const estadoInicial = (equipo = '') => ({
     estrella: null, sufren: '', deciden: '', bloquean: '', bucleA: '', bucleB: '', usuario: '', dondeProbar: '', ia: '',
   },
   redefinir: { brecha: '', pregunta: '', ia: '' },
+  ficha: { nombre: '', poblacion: '', causasExtra: '', actores: '', datos: '', intentos: '', cambio: '', indicador: '', restricciones: '' },
   pares: { no_ven: '', potente: '', incorporar: '' },
   crazy8: { ideas: Array(8).fill(''), elegida: null, porque: '', ia: '' },
-  prototipo: { formato: '', descripcion: '', html: '', ajustado: false, ia: '' },
+  prototipo: { formato: '', descripcion: '', tarea: '', html: '', ajustado: false, ia: '' },
   prueba: { aprend: ['', '', ''], cambio: '', ia: '' },
   pitch: { gancho: '', problema: '', solucion: '', asi: '', llamado: '', ia: '' },
 });
@@ -81,6 +82,67 @@ export const slug = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, 
 export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const t = (x) => String(x ?? '').trim();
 
+// Resúmenes que se arman con lo que el equipo ya escribió en pasos anteriores.
+export function causasAuto(s) {
+  const a = s.arbol;
+  return a.raices.map((r, i) => ({ t: t(r.t), n: r.n, star: a.estrella === i })).filter((c) => c.t)
+    .sort((x, y) => Number(y.star) - Number(x.star))
+    .map((c) => (c.star ? '★ ' : '') + c.t + ' (' + NIVELES[c.n].toLowerCase() + ')').join('\n');
+}
+export function actoresAuto(s) {
+  const a = s.arbol;
+  return [t(a.deciden) && 'Deciden: ' + t(a.deciden), t(a.bloquean) && 'Bloquean: ' + t(a.bloquean)].filter(Boolean).join('\n');
+}
+const unir = (...xs) => xs.map(t).filter(Boolean).join('\n');
+
+// Los 10 campos de la «Ficha de reto» (fuente: material/ficha-reto-y-prompts.md).
+export function fichaReto(s) {
+  const f = s.ficha || {};
+  const cambio = unir(f.cambio, t(f.indicador) && 'Indicador: ' + t(f.indicador));
+  return [
+    ['Nombre del reto', f.nombre], ['Pregunta reto', s.redefinir.pregunta], ['Problemática', s.redefinir.brecha],
+    ['Usuario y población', unir(s.arbol.usuario, f.poblacion)], ['Causas', unir(causasAuto(s), f.causasExtra)],
+    ['Actores', unir(actoresAuto(s), f.actores)], ['Datos y recursos', f.datos], ['Intentos previos', f.intentos],
+    ['Cambio esperado', cambio], ['Restricciones', f.restricciones],
+  ].map(([campo, x], i) => ({ n: i + 1, campo, t: t(x) })).filter((c) => c.t);
+}
+
+// Prompt maestro para prototipar sin saber programar (fuente: material/ficha-reto-y-prompts.md).
+export function contextoPrototipo(s) {
+  const a = s.arbol, c = s.crazy8, r = a.estrella !== null ? a.raices[a.estrella] : null;
+  const v = (x, ph) => t(x) || '[' + ph + ']';
+  return [
+    '- Nuestro usuario: ' + v(a.usuario, 'escriban su usuario'),
+    '- Pregunta reto: ' + v(s.redefinir.pregunta, 'escriban su pregunta reto'),
+    '- Causa raíz que atacamos: ' + v(r?.t, 'marquen su raíz con estrella'),
+    '- Idea elegida: ' + v(c.elegida !== null ? c.ideas[c.elegida] : '', 'elijan una idea del Crazy 8'),
+    '- Lo que debe poder hacer el usuario en la prueba: ' + v(s.prototipo.tarea, 'una tarea, p. ej. «reportar lo que pasó y saber qué sigue»'),
+  ].join('\n');
+}
+export function promptsPrototipo(s) {
+  const ctx = contextoPrototipo(s), u = s.prueba;
+  const maestro = `Actúa como diseñador de producto. Quiero un prototipo de BAJA FIDELIDAD, digital y clicable, para probarlo hoy con una persona real.
+
+Contexto (lo escribimos nosotros):
+${ctx}
+
+Hazlo así:
+1. Un solo archivo HTML con CSS y JavaScript dentro, sin librerías externas, que funcione al abrirlo en el navegador del celular.
+2. Entre 3 y 5 pantallas, en escala de grises, estilo boceto (wireframe), letra grande, botones claros. Nada de colores de marca ni logos.
+3. Todo en español de Colombia. Datos de ejemplo inventados, sin datos personales reales.
+4. Que se pueda recorrer de principio a fin con clics (botón «Atrás» incluido) y una pantalla final que diga qué pasa después.
+5. No pongas funciones que no estén en la idea. Si algo no está claro, toma la opción más simple y dímelo al final en 3 viñetas.
+
+Al final, explícame en 3 pasos cómo abrirlo en el celular para probarlo.`;
+  const aprend = u.aprend.map(t).filter(Boolean).join('; ') || '[3 aprendizajes]';
+  return {
+    maestro,
+    storyboard: `Con este contexto:\n${ctx}\nEscribe un storyboard de 6 viñetas: qué ve, qué hace y qué siente el usuario en cada una. Una línea por viñeta, en español.`,
+    guion: `Con este contexto:\n${ctx}\nEscribe un guion de 3 frases para la persona que atiende y 3 respuestas posibles del usuario, para actuarlo en 2 minutos.`,
+    ajuste: `Probamos el prototipo con una persona. Lo que pasó: ${aprend}. Cambia solo esto: ${t(u.cambio) || '[un cambio]'}. Devuélveme el archivo completo.`,
+  };
+}
+
 // La ficha como lista de secciones; de aquí salen la vista, el texto y el contexto que ve la IA.
 export function secciones(s, { completo = false } = {}) {
   const out = [];
@@ -102,7 +164,7 @@ export function secciones(s, { completo = false } = {}) {
   add('arbol', 'El sistema', it);
   add('usuario', 'Nuestro usuario', [{ l: 'Usuario', t: a.usuario }, { l: 'Dónde lo encontramos para probar', t: a.dondeProbar }]);
 
-  add('redefinir', 'El problema redefinido', [{ l: 'La brecha', t: s.redefinir.brecha }, { l: 'Nuestra pregunta', t: s.redefinir.pregunta }]);
+  add('fichareto', 'Ficha de reto', fichaReto(s).map((c) => ({ l: c.n + ' · ' + c.campo, t: c.t, estrella: false })));
   add('pares', 'Lo que dijeron los pares', [{ l: '¿Qué no estamos viendo?', t: s.pares.no_ven }, { l: 'Lo más potente es…', t: s.pares.potente }, { l: 'Comentario que incorporamos', t: s.pares.incorporar }]);
 
   const c = s.crazy8; const ideas = c.ideas.map(t);
@@ -113,7 +175,7 @@ export function secciones(s, { completo = false } = {}) {
   add('crazy8', 'La idea elegida', items);
 
   const pr = s.prototipo;
-  add('prototipo', 'El prototipo', [{ l: 'Formato', t: pr.formato }, { l: 'Qué es y cómo se usa', t: pr.descripcion }, { l: 'Pantalla', t: pr.html ? 'Hay una pantalla de baja fidelidad generada con IA.' : '' }]);
+  add('prototipo', 'El prototipo', [{ l: 'Formato', t: pr.formato }, { l: 'Qué es y cómo se usa', t: pr.descripcion }, { l: 'Lo que debe poder hacer el usuario en la prueba', t: pr.tarea }, { l: 'Pantalla', t: pr.html ? 'Hay una pantalla de baja fidelidad generada con IA.' : '' }]);
 
   const u = s.prueba;
   add('prueba', 'Lo que aprendimos de la prueba', [...u.aprend.map((x, i) => ({ l: 'Aprendizaje ' + (i + 1), t: x })), { l: 'El cambio que haríamos', t: u.cambio }]);

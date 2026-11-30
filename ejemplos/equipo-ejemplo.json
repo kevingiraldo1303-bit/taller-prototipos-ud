@@ -2,7 +2,10 @@
   "v": 1,
   "equipo": "Equipo ejemplo (ficticio)",
   "vista": "ficha",
-  "reto": { "id": "otro", "otro": "Personas mayores que no logran sacar la cita médica en línea (caso ficticio, solo de ejemplo)" },
+  "reto": {
+    "id": "otro",
+    "otro": "Personas mayores que no logran sacar la cita médica en línea (caso ficticio, solo de ejemplo)"
+  },
   "pluma": {
     "p": "Personas mayores de 65 años que viven solas en Kennedy",
     "l": "La casa, con el celular, y la sede de la EPS del barrio",
@@ -14,12 +17,24 @@
   "arbol": {
     "tronco": "Se quedan sin cita médica",
     "ramas": [
-      { "t": "Abandonan la app a mitad del trámite", "n": "evento" },
-      { "t": "Cada mes hacen fila desde las 5 a. m.", "n": "patron" }
+      {
+        "t": "Abandonan la app a mitad del trámite",
+        "n": "evento"
+      },
+      {
+        "t": "Cada mes hacen fila desde las 5 a. m.",
+        "n": "patron"
+      }
     ],
     "raices": [
-      { "t": "La app pide contraseña, código por SMS y correo, y las citas se agotan en una hora", "n": "estructura" },
-      { "t": "«Esto de la tecnología no es para mí»", "n": "modelo" }
+      {
+        "t": "La app pide contraseña, código por SMS y correo, y las citas se agotan en una hora",
+        "n": "estructura"
+      },
+      {
+        "t": "«Esto de la tecnología no es para mí»",
+        "n": "modelo"
+      }
     ],
     "estrella": 0,
     "sufren": "Personas mayores que viven solas; sus vecinos y familiares que «ayudan» por teléfono",
@@ -35,6 +50,17 @@
     "brecha": "Debería pasar: que una persona mayor pida su cita sola en menos de 5 minutos. Pasa: abandona la app en el código por SMS y termina en la fila.",
     "pregunta": "¿Cómo podríamos lograr que las personas mayores que viven solas en Kennedy consigan su cita el día que abre la agenda sin depender de la fila ni de un familiar?",
     "ia": ""
+  },
+  "ficha": {
+    "nombre": "Citas sin fila",
+    "poblacion": "Personas mayores de 65 años que viven solas en Kennedy; cifra por confirmar con la EPS.",
+    "causasExtra": "Hipótesis: la EPS no mide cuántas personas mayores abandonan la app.",
+    "actores": "La EPS (aprueba el piloto), juntas de acción comunal y tenderos del barrio como aliados.",
+    "datos": "La fila de la EPS el día 1; el salón comunal; 10 personas mayores dispuestas a probar.",
+    "intentos": "Línea telefónica de citas: poco conocida y con espera larga (hipótesis).",
+    "cambio": "Que una persona mayor consiga su cita en menos de 5 minutos y sin fila.",
+    "indicador": "Citas pedidas sin fila por mes en una cuadra de Kennedy.",
+    "restricciones": "Sin datos personales reales; sin presupuesto; una semana de piloto."
   },
   "pares": {
     "no_ven": "Muchas no tienen datos en el celular ni saben dónde les llega el SMS.",
@@ -59,6 +85,7 @@
   "prototipo": {
     "formato": "Guion",
     "descripcion": "Un guion de 3 frases para la «madrina digital»: qué decir, qué hacer ella y qué hace la persona mayor con su propio celular. Más una tarjeta para la nevera con los 3 pasos.",
+    "tarea": "Sacar una cita médica con la tarjeta de 3 pasos, sin llamar a nadie, y saber qué sigue.",
     "html": "",
     "ajustado": false,
     "ia": ""

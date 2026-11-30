@@ -1,5 +1,5 @@
 // Cuaderno del taller · una sola página, JavaScript sin dependencias.
-import { RETOS, NIVELES, PASOS_IA, estadoInicial, mezclar, slug, esc, secciones, fichaTexto, armar } from './nucleo.js';
+import { RETOS, NIVELES, PASOS_IA, estadoInicial, mezclar, slug, esc, secciones, fichaTexto, armar, fichaReto, causasAuto, actoresAuto, promptsPrototipo } from './nucleo.js';
 import { sistemaHTML, sistemaBloque, hayDatosSistema } from './sistema.js';
 
 const API = (window.TALLER?.API_BASE || '').replace(/\/$/, '');
@@ -51,6 +51,18 @@ const ejemploRedefinir = () => `<p>Ejemplo con el reto 2 (basura en la esquina):
   <li><b>Primera versión:</b> <s>«¿Cómo hacer una app de horarios?»</s> Ya trae la solución.</li>
   <li><b>Versión final:</b> «¿Cómo podríamos lograr que las familias de Santa Fe saquen sus bolsas la noche correcta, para que el material llegue limpio?»</li></ul>`;
 
+const ejemploFicha = () => `<p>Reto 1 del taller (ilustrativo):</p><ol class="ice">
+  <li><b>Nombre:</b> Volver de noche sin miedo</li>
+  <li><b>Pregunta:</b> ¿Cómo podríamos lograr que los estudiantes que vuelven de noche hacia Bosa reporten lo que les pasa en menos de un minuto y sepan qué sigue?</li>
+  <li><b>Problemática:</b> Debería pasar: quien vive algo en el trayecto sabe en un minuto qué hacer. Pasa: no denuncia porque cuesta una hora y nadie explica qué sigue.</li>
+  <li><b>Usuario:</b> Estudiante de la Aduanilla que vuelve sola a Bosa después de las 9 p. m., sin datos en el celular.</li>
+  <li><b>Causas:</b> ★ Denunciar cuesta una hora y nadie explica qué sigue (estructura). «Cuidarse es responsabilidad de cada quien» (creencia, hipótesis).</li>
+  <li><b>Actores:</b> Bienestar universitario (aprueba el piloto), TransMilenio/SITP, Secretaría de Seguridad.</li>
+  <li><b>Datos y recursos:</b> La entrada de la sede a las 9 p. m.; 10 estudiantes dispuestos a probar.</li>
+  <li><b>Intentos previos:</b> Línea de denuncia general: poco conocida (hipótesis).</li>
+  <li><b>Cambio esperado:</b> Que reportar tome menos de un minuto. Indicador: reportes por semana en la sede.</li>
+  <li><b>Restricciones:</b> Sin datos personales; sin presupuesto; una semana de piloto.</li></ol>`;
+
 const PASOS = [
   { id: 'reto', t: 'El reto', h: 'Elijan un reto',
     que: 'Escojan el reto que les mueva algo, no el que parezca más fácil.',
@@ -88,7 +100,7 @@ const PASOS = [
     pasos: ['Escriban la brecha: «debería pasar A, pasa B».', 'Conviértanla en «¿Cómo podríamos…?».', 'Reescríbanla varias veces.'],
     ejemplo: ejemploRedefinir,
     tiene: () => tiene(S.redefinir.brecha) || tiene(S.redefinir.pregunta),
-    campos: () => `${starRaiz()}${campo('redefinir.brecha', 'La brecha', { area: true, ph: 'Debería pasar… Pasa…' })}${campo('redefinir.pregunta', 'Nuestra pregunta', { area: true, rows: 3, ph: '¿Cómo podríamos lograr que…?', ayuda: 'Sin decir cómo: la solución todavía no va aquí. Pásenla a una tira de papel grande.' })}`,
+    campos: () => `${starRaiz()}${campo('redefinir.brecha', 'La brecha', { area: true, ph: 'Debería pasar… Pasa…' })}${campo('redefinir.pregunta', 'Nuestra pregunta', { area: true, rows: 3, ph: '¿Cómo podríamos lograr que…?', ayuda: 'Sin decir cómo: la solución todavía no va aquí. Pásenla a una tira de papel grande.' })}${fichaRetoCampos()}`,
     ia: { paso: 'redefinir', ayuda: '¿La pregunta es muy amplia o muy cerrada? ¿Ya supone una solución?' } },
   { id: 'pares', t: 'Conexión entre pares', h: 'Galería de pliegos',
     que: 'Cada equipo pega su pliego y su pregunta en la pared; los demás les dejan una crítica y un reconocimiento. Feedback antes de prototipar es lo que más ahorra.',
@@ -110,7 +122,7 @@ const PASOS = [
     tiene: () => tiene(S.prototipo.formato) || tiene(S.prototipo.descripcion) || tiene(S.prototipo.html),
     campos: () => `<fieldset class="ops"><legend class="fl">Formato</legend>${['Papel', 'Storyboard', 'Guion', 'Maqueta', 'Pantalla con IA'].map((f) => `<label class="op"><input type="radio" name="formato" data-k="prototipo.formato" value="${f}"${S.prototipo.formato === f ? ' checked' : ''}><span>${f}</span></label>`).join('')}</fieldset>
       ${campo('prototipo.descripcion', 'Qué es y cómo se usa', { area: true, rows: 4, ph: 'Una tarjeta de 3 pasos que… Quien la use podrá…' })}`,
-    extra: () => panelPantalla() },
+    extra: () => panelPrompt() + panelPantalla() },
   { id: 'prueba', t: 'Prueba cruzada', h: 'Prueben el prototipo de otro equipo',
     que: 'Lo que la gente hace dice más que lo que opina. Quien explica da el contexto en 30 segundos y se calla.',
     pasos: ['Una persona explica el contexto en <b>30 segundos y se calla</b>.', 'Otro equipo prueba el prototipo.', 'Los demás observan: ¿qué hizo?, ¿dónde se trabó?, ¿qué entendió?'],
@@ -124,6 +136,57 @@ const PASOS = [
     campos: () => `${campo('pitch.gancho', '1 · Gancho', { area: true, ph: 'Un dato, una pregunta o una historia' })}${campo('pitch.problema', '2 · Problema', { area: true, ph: 'El redefinido, no el de la ficha' })}${campo('pitch.solucion', '3 · Solución', { area: true, ph: 'En máximo 3 líneas' })}${campo('pitch.asi', '4 · Así funciona', { area: true, ph: 'Muestren el prototipo' })}${campo('pitch.llamado', '5 · Llamado a la acción', { area: true, ph: 'Un piloto, una reunión, un dato, un permiso…' })}`,
     ia: { paso: 'pitch', ayuda: 'Revisa las cinco casillas y les plantea la pregunta difícil que haría el jurado.' } },
 ];
+
+const ligado = (id, label, donde) => `<div class="lig"><span class="fl">${label}</span><p data-lig="${id}"></p><small>${donde}</small></div>`;
+const LIG = { pregunta: () => S.redefinir.pregunta, brecha: () => S.redefinir.brecha, usuario: () => S.arbol.usuario, causas: () => causasAuto(S), actores: () => actoresAuto(S) };
+function ligados() {
+  document.querySelectorAll('[data-lig]').forEach((e) => {
+    const x = String(LIG[e.dataset.lig]() ?? '').trim();
+    e.textContent = x || 'Aún vacío'; e.classList.toggle('vacio-lig', !x);
+  });
+}
+function fichaRetoCampos() {
+  const c = (k, label, ph, ayuda) => campo('ficha.' + k, label, { area: true, rows: 2, max: 300, ph, ayuda });
+  return `<section class="fr"><h2>Ficha de reto</h2>
+    <p class="nota">Una hoja con lo esencial del reto, inspirada en las fichas GovTech de Bogotá. Máximo 2 o 3 líneas por campo. Lo que ya escribieron arriba y en el árbol aparece solo; no hay que repetirlo.</p>
+    <aside class="alerta"><b>Error típico:</b> la pregunta ya trae la solución. Por ejemplo «¿Cómo podríamos diseñar una solución digital (app) que…?». Una buena ficha describe el problema y deja abierta la solución.</aside>
+    <details class="ej"><summary>Ver ejemplo</summary><div>${ejemploFicha()}</div></details>
+    <div class="fr-grid">
+    ${c('nombre', '1 · Nombre del reto', 'Corto y memorable', 'Ej.: Volver de noche sin miedo').replace('<label class="f">', '<label class="f fr-nombre">')}
+    ${ligado('pregunta', '2 · Pregunta reto', 'Es la de arriba («Nuestra pregunta»); se edita allí. Sin decir la solución.')}
+    ${ligado('brecha', '3 · Problemática', 'Es la brecha de arriba: qué debería pasar y qué pasa hoy.')}
+    ${ligado('usuario', '4 · Usuario', 'Viene del paso «Árbol, iceberg y actores».')}
+    ${c('poblacion', 'Población', 'A cuántas personas afecta, si se sabe', 'Opcional. Si no hay cifra, escriban «por confirmar».')}
+    ${ligado('causas', '5 · Causas', 'La raíz ★ y las demás raíces, del árbol. Marquen las hipótesis.')}
+    ${c('causasExtra', 'Causas: algo más', '1 o 2 causas más, o «hipótesis»')}
+    ${ligado('actores', '6 · Actores', 'Quién decide y quién bloquea, del árbol.')}
+    ${c('actores', 'Actores: algo más', 'Quién aprueba un piloto, aliados')}
+    ${c('datos', '7 · Datos y recursos', 'Qué datos, lugares o personas tenemos para probar')}
+    ${c('intentos', '8 · Intentos previos', 'Qué se ha hecho antes y qué pasó (éxitos o fracasos)')}
+    ${c('cambio', '9 · Cambio esperado', 'Qué cambiaría')}
+    ${campo('ficha.indicador', 'Un indicador', { area: true, rows: 2, ph: 'Cómo sabremos que cambió: algo que se pueda contar', ayuda: 'Solo uno, y observable.' })}
+    ${c('restricciones', '10 · Restricciones', 'Legales, técnicas, de tiempo o de presupuesto')}
+    </div></section>`;
+}
+
+const copiaBtn = (v, txt = 'Copiar') => `<button type="button" class="btn sec chico" data-act="copiar-prompt" data-v="${v}">${txt}</button>`;
+function panelPrompt() {
+  const P = promptsPrototipo(S);
+  const pre = (v) => `<pre class="prompt" data-pp="${v}">${esc(P[v])}</pre>`;
+  const var_ = (v, t, d) => `<div class="var"><div><b>${t}</b><small>${d}</small></div>${copiaBtn(v)}</div><details class="pegar"><summary>Ver texto</summary>${pre(v)}</details>`;
+  return `<section class="pp"><h3>Prompt para hacer su prototipo digital <small>(para pegar en Claude, ChatGPT o Gemini)</small></h3>
+    <p class="lead2">Lo ideal: que todos terminen con un prototipo digital. Si nadie en el equipo programa, este prompt lo hace por ustedes.</p>
+    <p class="nota">Se arma solo con su usuario, su pregunta, su raíz con estrella y su idea elegida. Completen lo que falte y copien.</p>
+    ${campo('prototipo.tarea', 'Lo que debe poder hacer el usuario en la prueba', { area: true, rows: 2, max: 200, ph: 'Una tarea, p. ej. «reportar lo que pasó y saber qué sigue»' })}
+    <div class="btns">${copiaBtn('maestro', 'Copiar prompt')}</div>
+    <details class="pegar" open><summary>Vista previa del prompt</summary>${pre('maestro')}</details>
+    <p class="fl pp-var">Si el equipo no hace pantalla, tres versiones cortas</p>
+    ${var_('storyboard', 'Storyboard', '6 viñetas: qué ve, hace y siente el usuario')}
+    ${var_('guion', 'Guion de servicio', '3 frases de quien atiende y 3 respuestas, para actuarlo en 2 minutos')}
+    ${var_('ajuste', 'Ajuste después de probar', 'Usa sus aprendizajes y su cambio del paso «Prueba cruzada»')}
+  </section>`;
+}
+function refrescarPrompts() { if (!$('[data-pp]')) return; const P = promptsPrototipo(S); document.querySelectorAll('[data-pp]').forEach((e) => { e.textContent = P[e.dataset.pp]; }); }
 
 function bucleTxt() { const a = S.arbol; return tiene(a.bucleA) || tiene(a.bucleB) ? `${esc(a.bucleA || 'A')} → ${esc(a.bucleB || 'B')} → ${esc(a.bucleA || 'A')}` : 'A → B → A'; }
 function starRaiz() { const a = S.arbol; const r = a.estrella !== null ? a.raices[a.estrella] : null; return r && tiene(r.t) ? `<p class="recuerdo"><b>Su raíz con estrella:</b> ${esc(r.t)}</p>` : ''; }
@@ -190,8 +253,9 @@ function fichaHTML(s) {
   const sis = hayDatosSistema(s) ? `<section class="fs fs-sis"><h2>Así se ve su sistema</h2>${sistemaHTML(s)}</section>` : '';
   let puesto = false;
   const vis = () => { if (puesto) return ''; puesto = true; return sis; };
-  return `<h1>Lo que construimos</h1><p class="fe">${esc(s.equipo)} · ${fecha}</p>` + secs.map((sec) => (sec.id === 'arbol' || sec.id === 'redefinir' ? vis() : '') + `<section class="fs"><h2>${esc(sec.titulo)}</h2><dl>${sec.items.map((it) =>
-    `<div class="fi${it.estrella ? ' est' : ''}">${it.l ? `<dt>${esc(it.l)}</dt>` : ''}<dd>${it.estrella ? estrella : ''}${nl(it.t)}</dd></div>`).join('')}</dl></section>`).join('') +
+  const grilla = (sec) => `<section class="fs fs-ficha"><h2>${esc(sec.titulo)}</h2><dl class="fr-hoja">${sec.items.map((it) => `<div class="fr-c${/^(1|2|3|10) ·/.test(it.l) ? ' ancha' : ''}"><dt>${esc(it.l)}</dt><dd>${nl(it.t)}</dd></div>`).join('')}</dl></section>`;
+  return `<h1>Lo que construimos</h1><p class="fe">${esc(s.equipo)} · ${fecha}</p>` + secs.map((sec) => (sec.id === 'arbol' || sec.id === 'fichareto' ? vis() : '') + (sec.id === 'fichareto' ? grilla(sec) : `<section class="fs"><h2>${esc(sec.titulo)}</h2><dl>${sec.items.map((it) =>
+    `<div class="fi${it.estrella ? ' est' : ''}">${it.l ? `<dt>${esc(it.l)}</dt>` : ''}<dd>${it.estrella ? estrella : ''}${nl(it.t)}</dd></div>`).join('')}</dl></section>`)).join('') +
     (s.prototipo.html ? `<section class="fs"><h2>Pantalla de baja fidelidad</h2><iframe class="vista" sandbox="allow-scripts" title="Pantalla" srcdoc="${esc(s.prototipo.html)}"></iframe></section>` : '');
 }
 function htmlFicha() {
@@ -205,7 +269,7 @@ function render() {
   const v = S?.vista || 'inicio';
   const p = PASOS.find((x) => x.id === v);
   $('#main').innerHTML = p ? htmlPaso(p) : v === 'ficha' && S ? htmlFicha() : htmlInicio();
-  navegacion(); scrollTo(0, 0); $('#main').focus({ preventScroll: true });
+  ligados(); navegacion(); scrollTo(0, 0); $('#main').focus({ preventScroll: true });
 }
 function navegacion() {
   const v = S?.vista || 'inicio';
@@ -312,14 +376,14 @@ function importar(texto) {
 }
 
 // Redibuja solo el visual del sistema (no toca los campos, así no se pierde el foco).
-function vivo(k) { if (!/^(arbol|redefinir)\./.test(k)) return; const c = $('[data-sistema]'); if (c) c.innerHTML = sistemaHTML(S); }
+function vivo(k) { ligados(); refrescarPrompts(); if (!/^(arbol|redefinir)\./.test(k)) return; const c = $('[data-sistema]'); if (c) c.innerHTML = sistemaHTML(S); }
 
 // Equipo de ejemplo (ficticio), en un cuaderno aparte: no pisa el del equipo.
 async function verEjemplo(vista = 'ficha') {
   let o; try { o = await fetch('ejemplo.json').then((r) => r.json()); } catch { return aviso('No se pudo cargar el ejemplo.'); }
   guardarYa();
   const g = cargar(slug(o.equipo));
-  S = mezclar(estadoInicial(o.equipo), g || o); S.vista = vista === 'arbol' || vista === 'redefinir' || vista === 'ficha' ? vista : 'ficha';
+  S = mezclar(estadoInicial(o.equipo), g || o); S.vista = ['arbol', 'redefinir', 'prototipo', 'ficha'].includes(vista) ? vista : 'ficha';
   guardarYa(); render();
 }
 
@@ -361,6 +425,7 @@ document.addEventListener('click', (e) => {
     guardar(); const y = scrollY; render(); scrollTo(0, y);
   }
   else if (a === 'ejemplo') verEjemplo();
+  else if (a === 'copiar-prompt') copiar(promptsPrototipo(S)[b.dataset.v]).then((ok) => aviso(ok ? 'Prompt copiado. Péguenlo en su IA.' : 'No se pudo copiar; seleccionen el texto a mano.'));
   else if (a === 'ia') pedir(panel);
   else if (a === 'gen') pedir(panel);
   else if (a === 'ajustar') ajustar(panel);
