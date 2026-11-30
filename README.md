@@ -28,7 +28,7 @@ MINIMAX_BASE_URL=http://localhost:4999 MINIMAX_API_KEY=buena PORT=3100 npm start
 | Variable | Para qué |
 | --- | --- |
 | `MINIMAX_API_KEY` | Clave de MiniMax (obligatoria para la IA integrada) |
-| `MINIMAX_MODEL` | Por defecto `MiniMax-M3.1-Flash` (siempre piensa; el pensamiento cuenta en `max_completion_tokens`) |
+| `MINIMAX_MODEL` | Por defecto `MiniMax-M3.1-Flash` (siempre piensa, a veces miles de tokens; el pensamiento cuenta en `max_completion_tokens`: 16000 para texto, 24000 para pantallas) |
 | `MINIMAX_BASE_URL` | Por defecto `https://api.minimax.io/v1` |
 | `TALLER_CODE` | Código de acceso a la IA. Vacío = sin código |
 | `MAX_GEN_PER_TEAM` | Respuestas de IA por equipo mientras viva el proceso (40) |
@@ -38,7 +38,7 @@ Límites en memoria: 3 generaciones simultáneas en total, 1 por equipo. Al supe
 
 ## Prompts
 
-Viven en `prompts/*.md` (uno por paso + `sistema.md`). El servidor los lee de ahí; la copia estática usa `public/prompts.js`, generado con `npm run prompts` (también lo hace `npm test`). **Si editan un `.md`, vuelvan a generar y commiteen `public/prompts.js`.** La lógica compartida (ficha, armado de prompts) está en `public/nucleo.js`.
+Viven en `prompts/*.md` (uno por paso + `sistema.md`). El servidor los lee de ahí; la copia estática usa `public/prompts.js`, generado con `npm run prompts` (también lo hace `npm test`). **Si editan un `.md`, vuelvan a generar y commiteen `public/prompts.js`.** La lógica compartida (ficha, armado de prompts) está en `public/nucleo.js`, junto con `limpiarTexto` (quita marcado wiki, HTML suelto, enlaces y bloques `<think>` de las respuestas de IA) y `pareceIngles` (si la respuesta se coló al inglés, el cliente la pide de nuevo una vez).
 
 ## Desplegar en Coolify
 

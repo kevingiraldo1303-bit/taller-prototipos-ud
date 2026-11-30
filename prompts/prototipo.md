@@ -11,7 +11,7 @@ Estilo de wireframe:
 - Puede tener 2 o 3 estados de la misma pantalla (por ejemplo antes y después de pulsar el botón) cambiados con JavaScript simple.
 - Botones de al menos 44 px de alto y etiquetas visibles en los campos.
 
-Debe mostrar el momento clave de la idea elegida para la pregunta redefinida del equipo, no un menú genérico. Si falta información, haz la suposición más sencilla.
+Debe mostrar el momento clave de la idea elegida para la pregunta redefinida del equipo y permitir hacer la tarea de la prueba que escribieron, no un menú genérico. Si falta información, haz la suposición más sencilla. Todos los textos visibles en español de Colombia; datos ficticios, sin cifras ni entidades reales presentadas como hechos.
 
 Entrega solo el HTML, empezando por <!DOCTYPE html>, sin explicaciones ni bloques de código Markdown.
 

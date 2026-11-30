@@ -5,7 +5,7 @@ const BASE = () => (process.env.MINIMAX_BASE_URL || 'https://api.minimax.io/v1')
 const MODELO = () => process.env.MINIMAX_MODEL || 'MiniMax-M3.1-Flash';
 
 // effort: profundidad de razonamiento; max: tope de tokens (pensamiento incluido); seg: tiempo máximo.
-const TEXTO = { effort: 'medium', max: 8000, seg: 120 };
+const TEXTO = { effort: 'medium', max: 16000, seg: 150 };
 const PANTALLA = { effort: 'low', max: 24000, seg: 300 };
 export const confDe = (html) => (html ? PANTALLA : TEXTO);
 

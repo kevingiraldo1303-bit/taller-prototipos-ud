@@ -129,7 +129,7 @@ ${ctx}
 Hazlo así:
 1. Un solo archivo HTML con CSS y JavaScript dentro, sin librerías externas, que funcione al abrirlo en el navegador del celular.
 2. Entre 3 y 5 pantallas, en escala de grises, estilo boceto (wireframe), letra grande, botones claros. Nada de colores de marca ni logos.
-3. Todo en español de Colombia. Datos de ejemplo inventados, sin datos personales reales.
+3. Todo en español de Colombia, sin palabras en inglés. Datos de ejemplo inventados, sin datos personales reales.
 4. Que se pueda recorrer de principio a fin con clics (botón «Atrás» incluido) y una pantalla final que diga qué pasa después.
 5. No pongas funciones que no estén en la idea. Si algo no está claro, toma la opción más simple y dímelo al final en 3 viñetas.
 
@@ -137,8 +137,8 @@ Al final, explícame en 3 pasos cómo abrirlo en el celular para probarlo.`;
   const aprend = u.aprend.map(t).filter(Boolean).join('; ') || '[3 aprendizajes]';
   return {
     maestro,
-    storyboard: `Con este contexto:\n${ctx}\nEscribe un storyboard de 6 viñetas: qué ve, qué hace y qué siente el usuario en cada una. Una línea por viñeta, en español.`,
-    guion: `Con este contexto:\n${ctx}\nEscribe un guion de 3 frases para la persona que atiende y 3 respuestas posibles del usuario, para actuarlo en 2 minutos.`,
+    storyboard: `Con este contexto:\n${ctx}\nEscribe un storyboard de 6 viñetas: qué ve, qué hace y qué siente el usuario en cada una. Una línea por viñeta, todo en español de Colombia, sin inventar cifras ni fuentes.`,
+    guion: `Con este contexto:\n${ctx}\nEscribe un guion de 3 frases para la persona que atiende y 3 respuestas posibles del usuario, para actuarlo en 2 minutos. Todo en español de Colombia.`,
     ajuste: `Probamos el prototipo con una persona. Lo que pasó: ${aprend}. Cambia solo esto: ${t(u.cambio) || '[un cambio]'}. Devuélveme el archivo completo.`,
   };
 }
@@ -209,7 +209,33 @@ export function requiere(paso, s, extra = '') {
   }
 }
 
-const RECORDATORIO = '\n\nRECORDATORIO FINAL: responde todo en español de Colombia, sin palabras en inglés ni en otro idioma (salvo HTML, CSS o JavaScript). No uses caracteres chinos, japoneses ni coreanos. Relee tu texto antes de entregarlo.';
+const RECORDATORIO = '\n\nRECORDATORIO FINAL: responde solo en español de Colombia, sin palabras en inglés ni en otro idioma. No uses caracteres chinos, japoneses ni coreanos. No uses marcado wiki ni HTML en el texto (nada de [[ ]] ni de etiquetas). No inventes fuentes, cifras, documentos, nombres de archivo ni enlaces. Entrega solo la respuesta final.';
+const RECORDATORIO_HTML = '\n\nRECORDATORIO FINAL: todos los textos visibles de la pantalla van en español de Colombia, sin palabras en inglés. Sin caracteres chinos, japoneses ni coreanos. No inventes cifras, fuentes ni enlaces. Entrega solo el HTML.';
+
+// ---------- red de seguridad para lo que devuelve la IA ----------
+// Deja solo el texto visible: quita razonamiento (<think>), marcado wiki ([[File:x|y]] -> y), enlaces y etiquetas HTML.
+// Es idempotente y sirve sobre texto parcial (streaming): se puede llamar con el acumulado cada vez.
+export function limpiarTexto(x) {
+  let s = String(x ?? '');
+  s = s.replace(/<think(?:ing)?>[\s\S]*?<\/think(?:ing)?>/gi, '');   // bloque completo
+  s = s.replace(/<think(?:ing)?>[\s\S]*$/i, '');                      // abierto, aún sin cerrar
+  s = s.replace(/^[\s\S]*?<\/think(?:ing)?>/i, '');                   // cierre suelto: lo anterior era razonamiento
+  s = s.replace(/\[\[(?:file|archivo|image|imagen|category|categoría):[^\]\n|]*\]\]/gi, '');   // [[File:x]] sin texto visible
+  s = s.replace(/\[\[(?:[^\]|\[]*\|)?([^\]|\[]*)\]\]/g, (m, vis) => vis);   // [[x|y]] -> y, [[x]] -> x
+  s = s.replace(/\[\[|\]\]/g, '');                                      // restos sueltos
+  s = s.replace(/\[([^\]\n]+)\]\((?:https?:\/\/|www\.)[^)\s]*\)/g, '$1');     // [texto](url) -> texto
+  s = s.replace(/\bhttps?:\/\/[^\s)>\]]+/gi, '');                         // enlaces sueltos (no se confía en ellos)
+  s = s.replace(/<br\s*\/?>/gi, '\n');
+  s = s.replace(/<\/?[a-z][a-z0-9-]*(?:\s[^<>]*)?\/?>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+  return s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').replace(/ {2,}/g, ' ').trim();
+}
+
+// ¿La respuesta se coló al inglés? Cuenta palabras funcionales que en español no existen.
+const INGLES = new Set(['the', 'and', 'or', 'with', 'of', 'for', 'is', 'are', 'that', 'this', 'which', 'from', 'have', 'should', 'would', 'could', 'but', 'into', 'not', 'was', 'were', 'will', 'between', 'within', 'through', 'about', 'because', 'their', 'they', 'where', 'when', 'what', 'how', 'who', 'each', 'other', 'such', 'only', 'also', 'more', 'less', 'using', 'based', 'need', 'needs', 'users', 'people', 'access', 'process', 'improve', 'intervene', 'ensure', 'allow', 'help', 'blocked', 'accidents', 'conflicts', 'passages']);
+export function pareceIngles(x) {
+  const palabras = String(x ?? '').toLowerCase().match(/\p{L}+/gu) || [];
+  return palabras.filter((w) => INGLES.has(w)).length >= 2;
+}
 
 // Arma el prompt de un paso. `P` = objeto { sistema, pluma, arbol, ... } (md en el servidor, window.PROMPTS en el navegador).
 export function armar(paso, s, extra, P) {
@@ -218,7 +244,7 @@ export function armar(paso, s, extra, P) {
   if (falta) throw new Error(falta);
   const ficha = fichaTexto(s, { completo: true }) || '(el equipo aún no ha llenado nada)';
   const ex = t(extra) ? 'INSTRUCCIÓN DEL EQUIPO\n' + t(extra) : '';
-  const user = P[paso].replace('{{FICHA}}', () => ficha).replace('{{EXTRA}}', () => ex).replace('{{HTML}}', () => s.prototipo.html || '') + RECORDATORIO;
+  const user = P[paso].replace('{{FICHA}}', () => ficha).replace('{{EXTRA}}', () => ex).replace('{{HTML}}', () => s.prototipo.html || '') + (PASOS_IA[paso].html ? RECORDATORIO_HTML : RECORDATORIO);
   const system = P.sistema;
   return { system, user, texto: system + '\n\n---\n\n' + user };
 }

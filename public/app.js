@@ -1,5 +1,5 @@
 // Cuaderno del taller · una sola página, JavaScript sin dependencias.
-import { RETOS, NIVELES, PASOS_IA, estadoInicial, mezclar, slug, esc, secciones, fichaTexto, armar, fichaReto, causasAuto, actoresAuto, promptsPrototipo } from './nucleo.js';
+import { RETOS, NIVELES, PASOS_IA, estadoInicial, mezclar, slug, esc, secciones, fichaTexto, armar, fichaReto, causasAuto, actoresAuto, promptsPrototipo, limpiarTexto, pareceIngles } from './nucleo.js';
 import { sistemaHTML, sistemaBloque, hayDatosSistema } from './sistema.js';
 
 const API = (window.TALLER?.API_BASE || '').replace(/\/$/, '');
@@ -337,7 +337,15 @@ async function pedir(panel) {
   try {
     if (sal) { sal.hidden = false; txt.innerHTML = '<span class="pensando">La IA está pensando…</span>'; }
     else msg(panel, 'Generando la pantalla… puede tardar uno o dos minutos.', false);
-    const r = await correrIA(paso, extra, (t) => { if (txt) txt.innerHTML = fmt(t); });
+    let r = await correrIA(paso, extra, (t) => { if (txt) txt.innerHTML = fmt(limpiarTexto(t)); });
+    if (!PASOS_IA[paso].html) {
+      r.texto = limpiarTexto(r.texto);
+      if (pareceIngles(r.texto)) { // se coló inglés: un único reintento automático
+        txt.innerHTML = '<span class="pensando">La respuesta salió con palabras en inglés; pidiéndola de nuevo…</span>';
+        try { const r2 = await correrIA(paso, extra, (t) => { if (txt) txt.innerHTML = fmt(limpiarTexto(t)); }); r2.texto = limpiarTexto(r2.texto); r = r2; } catch { txt.innerHTML = fmt(r.texto); }
+        if (pareceIngles(r.texto)) msg(panel, 'Aún quedan palabras en inglés; revisen antes de usarla.');
+      }
+    }
     if (paso === 'prototipo') {
       const h = limpiarHTML(r.texto); if (!h) throw new Error('La IA no devolvió una pantalla válida. Intenten de nuevo.');
       S.prototipo.html = h; S.prototipo.ajustado = false; guardar(); render();
